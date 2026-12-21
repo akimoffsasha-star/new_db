@@ -1,0 +1,8 @@
+# локальні секрети та службові файли
+sync_local.bat
+.env
+.env.*
+__pycache__/
+*.pyc
+_site/
+*.bak
