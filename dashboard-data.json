@@ -1,6 +1,6 @@
 {
-  "reference_date": "19.12.2026",
-  "synced_at": "19.12.2026 06:12:47",
+  "reference_date": "21.12.2026",
+  "synced_at": "21.12.2026 19:34:38",
   "ministry": "Міністерство з відновлення, інфраструктури та транспорту України",
   "department": "Департамент морського та внутрішнього водного транспорту",
   "sar": {
@@ -11700,19 +11700,19 @@
     "attacksLatestDate": "2026-11-12"
   },
   "opsReportingSync": {
-    "at": "19.12.2026 06:12:38",
+    "at": "21.12.2026 19:34:38",
     "sources": [
       {
         "table": "ops_hub.v_canal_queues",
-        "ok": true,
-        "rows": 5,
-        "note": "Завантажено з Ops-Reporting"
+        "ok": false,
+        "rows": 0,
+        "note": "Немає підключення до Supabase (показано збережений знімок)"
       },
       {
         "table": "ops_hub.v_ampu_incidents",
-        "ok": true,
-        "rows": 52,
-        "note": "Завантажено з Ops-Reporting"
+        "ok": false,
+        "rows": 0,
+        "note": "Немає підключення до Supabase (показано збережений знімок)"
       }
     ]
   }
