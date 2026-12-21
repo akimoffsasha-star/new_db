@@ -734,6 +734,36 @@ html[data-blk-analytics="0"] .hq,html[data-blk-analytics="0"] [data-nav="analyti
 @media print{html.print-hq .subnav,html.print-hq .topbar,html.print-hq .attention,html.print-hq .bridge-grid>:not(.hq),html.print-hq .band-3,html.print-hq .refs{display:none!important}}
 svg .ln{fill:none}
 .hq-box details table{min-width:20rem}
+
+/* ===== v8: оформлення, ієрархія, семантика кольору ===== */
+.hq-strip{display:flex;flex-wrap:wrap;gap:.5rem}
+.hs{display:inline-flex;align-items:baseline;gap:.4rem;padding:.4rem .8rem;border-radius:var(--r);border:1px solid var(--line);background:var(--soft);font-size:.95rem;color:var(--mut)}
+.hs b{font-size:1.25rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.hs.lv-low,.hs.lv-mid,.hs.lv-high,.hs.lv-crit{background:color-mix(in srgb,currentColor 8%,var(--card));border-color:color-mix(in srgb,currentColor 40%,var(--line))}
+.hs.lv-low b,.hs.lv-mid b,.hs.lv-high b,.hs.lv-crit b{color:inherit}
+.drv{margin:0 0 .9rem;padding:.7rem .85rem;border-radius:var(--r-sm);background:var(--card);border:1px solid var(--line)}
+.drv b{display:block;font-size:.85rem;color:var(--mut);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.04em}
+.drv ol{margin:0;padding:0;list-style:none;display:grid;gap:.4rem}
+.drv li{display:grid;grid-template-columns:1fr auto;gap:0 .6rem;align-items:baseline}
+.drv em{font-style:normal;font-weight:700;color:var(--error);font-variant-numeric:tabular-nums}
+.drv small{grid-column:1/-1;color:var(--mut);font-size:.85rem}
+.dq-more{margin-top:.6rem}
+.dq-more summary{cursor:pointer;min-height:2.5rem;display:flex;align-items:center;color:var(--signal);font-weight:650}
+.dq-more[open] summary{margin-bottom:.5rem}
+.hq-box:first-child{align-self:start}
+@media(min-width:900px){.hq-cols.c2>.hq-box:first-child{position:sticky;top:calc(var(--topbar-h,0px) + var(--subnav-h,0px) + .75rem)}}
+.chart text{font-size:13px}
+@media(max-width:700px){.chart text{font-size:14px}}
+
+/* Колір чисел — лише для статусу: категорії нейтральні, відхилення — кольорові */
+.kpi-hero.accent-cyan,.kpi-hero.accent-sage,.kpi-hero.accent-amber,.ext-val.num-cyan,.ext-val.num-amber,.ext-val.num-sage{color:var(--ink)}
+.kpi-hero[data-lvl="ok"]{color:var(--ok)}.kpi-hero[data-lvl="warn"]{color:var(--warning)}.kpi-hero[data-lvl="bad"]{color:var(--error)}
+.readiness-bar-fill[data-lvl="warn"]{background:var(--warning)!important}.readiness-bar-fill[data-lvl="bad"]{background:var(--error)!important}
+.kpi-hero,.ext-val,.kpi-ytd-val,.kp b,.cnt,.data-table td,.tg td,.rk-row b,.risk-num{font-variant-numeric:tabular-nums lining-nums}
+.link-btn>span.lb{white-space:nowrap}
+.hs.lv-low{color:var(--ok)}.hs.lv-mid{color:var(--warning)}.hs.lv-high,.hs.lv-crit{color:var(--error)}
+.hs.lv-low span,.hs.lv-mid span,.hs.lv-high span{color:inherit}
+@media(max-width:700px){.hq-strip{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-.1rem;padding-bottom:.2rem}.hq-strip::-webkit-scrollbar{display:none}.hs{flex:0 0 auto;font-size:.9rem}.hq-box{padding:.7rem .6rem}.dq li{padding:.6rem .6rem;gap:.15rem .5rem}.hq-pane{margin-top:.6rem}}
   </style>
 </head>
 <body>
@@ -805,6 +835,7 @@ svg .ln{fill:none}
             </div>
             <div class="panel-actions"><button type="button" class="btn-control" id="hq-print">Друк штабу</button><button type="button" class="btn-control" id="hq-brief">Брифінг міністру</button></div>
           </div>
+          <div class="hq-strip" id="hq-strip" aria-label="Головне за секунди"></div>
           <div class="hq-tabs" role="tablist" aria-label="Горизонти планування">
             <button type="button" role="tab" id="hqt-tac" aria-controls="hqp-tac" aria-selected="true" data-hq="tac">Тактика · 0–72 год</button>
             <button type="button" role="tab" id="hqt-str" aria-controls="hqp-str" aria-selected="false" data-hq="str" tabindex="-1">Стратегія · місяць і рік</button>
@@ -854,7 +885,7 @@ svg .ln{fill:none}
 
           <div class="ampu-inc-bar">
             <span class="ampu-inc-text" id="ampu-latest-inc">Події АМПУ: завантаження…</span>
-            <button type="button" class="link-btn" onclick="openDamageRegistryModal('incidents')">Журнал (<span id="ampu-inc-total">0</span>) →</button>
+            <button type="button" class="link-btn" onclick="openDamageRegistryModal('incidents')"><span class="lb">Журнал (<span id="ampu-inc-total">0</span>) →</span></button>
           </div>
         </article>
 
@@ -903,7 +934,7 @@ svg .ln{fill:none}
             <div class="panel-actions">
               <span class="fresh-pill" id="mprs-fresh-pill">Звіт: —</span>
               <button type="button" class="diag-chip-btn" onclick="openBlockDiagnosticsModal('mprs')">SQL</button>
-              <button type="button" class="link-btn" onclick="openSarDetailsModal()">Флот (<span id="sar-units-ratio-hdr">0/0</span>) →</button>
+              <button type="button" class="link-btn" onclick="openSarDetailsModal()"><span class="lb">Флот (<span id="sar-units-ratio-hdr">0/0</span>) →</span></button>
             </div>
           </div>
 
@@ -2521,10 +2552,13 @@ svg .ln{fill:none}
   /* ---------- рендер панелей ---------- */
   function renderTac(m) {
     var r = m.risk, L = lvl(r.score);
-    var q = m.queue.length ? '<ol class="dq">' + m.queue.map(function (x, i) { var inReg = plan.reg.some(function (e) { return e.text.indexOf(x.t) === 0; });
-      return '<li class="p' + x.p + '"><span class="pr">P' + x.p + '</span><div class="body"><strong>' + esc(x.t) + '</strong><div class="why">' + esc(x.why) + '</div><div class="act">→ ' + esc(x.act) + '</div><div class="own">Відповідальний: ' + esc(x.own) + '</div></div><button type="button" class="add" data-add="' + i + '"' + (inReg ? ' disabled' : '') + '>' + (inReg ? 'У реєстрі' : '+ У реєстр') + '</button></li>'; }).join('') + '</ol>' : '<p class="hq-note">Критичних відхилень за правилами не виявлено.</p>';
+    var drv = r.parts.map(function (p) { return { l: p.l, v: Math.round(p.s * p.w / 100), d: p.d }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 3);
+    var li = function (x, i) { var inReg = plan.reg.some(function (e) { return e.text.indexOf(x.t) === 0; });
+      return '<li class="p' + x.p + '"><span class="pr">P' + x.p + '</span><div class="body"><strong>' + esc(x.t) + '</strong><div class="why">' + esc(x.why) + '</div><div class="act">→ ' + esc(x.act) + '</div><div class="own">Відповідальний: ' + esc(x.own) + '</div></div><button type="button" class="add" data-add="' + i + '"' + (inReg ? ' disabled' : '') + '>' + (inReg ? 'У реєстрі' : '+ У реєстр') + '</button></li>'; };
+    var CUT = 4, head = m.queue.slice(0, CUT).map(li).join(''), rest = m.queue.slice(CUT).map(function (x, i) { return li(x, i + CUT); }).join('');
+    var q = m.queue.length ? '<ol class="dq">' + head + '</ol>' + (rest ? '<details class="dq-more"' + (moreOpen ? ' open' : '') + '><summary>Ще ' + (m.queue.length - CUT) + ' менш термінових</summary><ol class="dq">' + rest + '</ol></details>' : '') : '<p class="hq-note">Критичних відхилень за правилами не виявлено.</p>';
     $('hqp-tac').innerHTML = '<div class="hq-cols c2"><div class="hq-box"><h4>Індекс оперативного ризику</h4><div class="risk-hero"><span class="risk-num lv-' + L[0] + '">' + r.score + '</span><div><span class="risk-lvl lv-' + L[0] + '">' + L[1] + ' рівень</span><div class="hq-note" style="margin:.3rem 0 0">за шкалою 0–100, більше — гірше</div></div></div>'
-      + r.parts.map(function (p) { return bar(p.l, p.s, p.d, p.w); }).join('') + '<p class="hq-note">Зважена сума шести складників (вага у дужках). Підказки: ' + r.parts.map(function (p) { return esc(p.l) + ' — ' + esc(p.d); }).join('; ') + '. Це допоміжна оцінка за відкритими правилами, а не офіційний показник.</p></div>'
+      + '<div class="drv"><b>Найбільше впливають</b><ol>' + drv.map(function (d) { return '<li><span>' + esc(d.l) + '</span><em>+' + d.v + '</em><small>' + esc(d.d) + '</small></li>'; }).join('') + '</ol></div>' + r.parts.map(function (p) { return bar(p.l, p.s, p.d, p.w); }).join('') + '<p class="hq-note">Зважена сума шести складників (вага у дужках). Це допоміжна оцінка за відкритими правилами, а не офіційний показник.</p></div>'
       + '<div class="hq-box"><h4>Черга рішень</h4><p class="sub">Що вимагає уваги найближчими добами · P1 — негайно, P2 — сьогодні, P3 — цього тижня</p>' + q + '</div></div>';
   }
   function renderStr(m) {
@@ -2617,6 +2651,7 @@ svg .ln{fill:none}
   });
 
   var pb = $('hq-print'); if (pb) pb.addEventListener('click', function () { var h = document.documentElement; h.classList.add('print-hq'); var off = function () { h.classList.remove('print-hq'); window.removeEventListener('afterprint', off); }; window.addEventListener('afterprint', off); window.print(); });
+  var moreOpen = false; root.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('dq-more')) moreOpen = e.target.open; }, true);
   var timer = null;
   function refresh() {
     var S = window.__ops; if (!S) return; var m; try { m = build(S); } catch (err) { if (window.console) console.error('analytics', err); return; }
@@ -2624,6 +2659,9 @@ svg .ln{fill:none}
     $('hq-asof').textContent = 'Дані станом на ' + (m.incDate ? dm(m.incDate) : String(S.reportDate || '—')) + '. Підказки — автоматичні, за прозорими правилами; не є наказом.';
     if (sig === lastSig) return; lastSig = sig;
     var ae = document.activeElement; renderTac(m); renderStr(m); renderPrt(m); if (!(ae && root.contains(ae) && ae.closest('#hqp-pln'))) renderPln(m);
+    var L2 = lvl(m.risk.score), p1c = m.queue.filter(function (x) { return x.p === 1; }).length, stl = $('hq-strip');
+    if (stl) stl.innerHTML = '<span class="hs lv-' + L2[0] + '"><b>' + m.risk.score + '</b> ризик · ' + L2[1].toLowerCase() + '</span><span class="hs' + (p1c ? ' lv-high' : '') + '"><b>' + p1c + '</b> негайних рішень</span><span class="hs' + (m.canalsOpen < m.canals.length ? ' lv-mid' : '') + '"><b>' + m.canalsOpen + '/' + m.canals.length + '</b> канали відкрито</span><span class="hs' + (m.portsBad.length ? ' lv-mid' : '') + '"><b>' + m.portsOk + '/' + m.ports.length + '</b> порти без обмежень</span><span class="hs' + (m.sarTot && m.sarOn / m.sarTot < .7 ? ' lv-mid' : '') + '"><b>' + m.sarOn + '/' + m.sarTot + '</b> SAR на чергуванні</span>';
+    var ratio = m.sarTot ? m.sarOn / m.sarTot : null, sr = $('sar-units-ratio'); if (sr && ratio != null) { var lv = ratio < .5 ? 'bad' : ratio < .75 ? 'warn' : 'ok'; sr.dataset.lvl = lv; var bf = $('sar-units-bar'); if (bf) bf.dataset.lvl = lv; }
     var cnt = document.querySelector('[data-nav="analytics"] .cnt'); if (cnt) { var p1 = m.queue.filter(function (x) { return x.p === 1; }).length; cnt.textContent = p1; cnt.hidden = !p1; }
   }
   document.addEventListener('ops:render', function () { clearTimeout(timer); timer = setTimeout(refresh, 120); });
