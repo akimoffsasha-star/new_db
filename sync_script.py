@@ -84,6 +84,15 @@ def _dedupe_by(items: list[dict[str, Any]], key_fn: Callable[[dict[str, Any]], s
     return out
 
 
+def _map_deduped_rows(
+    rows: list[dict[str, Any]],
+    mapper: Callable[[dict[str, Any]], dict[str, Any]],
+    key_fn: Callable[[dict[str, Any]], str],
+) -> list[dict[str, Any]]:
+    """Узгоджено перетворює рядки БД у форму дашборду та прибирає дублікати."""
+    return _dedupe_by([mapper(row) for row in rows], key_fn)
+
+
 def _classify_cluster(port_name: str, explicit_cluster: str | None = None) -> str:
     if explicit_cluster and explicit_cluster.strip():
         return explicit_cluster.strip()
@@ -682,86 +691,76 @@ def build_payload_from_supabase(
         raise RuntimeError("Table sar_metrics returned no rows.")
     m = metrics_rows[0]
 
-    op_ports = _dedupe_by(
-        [
-            {
-                "id": r["id"],
-                "name": r["name"],
-                "locode": r["locode"],
-                "statusType": r["status_type"],
-                "statusLabel": r["status_label"],
-                "format": r["format_work"],
-                "berthsActive": r["berths_active"],
-                "draftMax": r["draft_max"],
-                "note": r["note"],
-            }
-            for r in _fetch_table(supabase_url, api_key, "operating_ports", "sort_order.asc")
-        ],
+    op_ports = _map_deduped_rows(
+        _fetch_table(supabase_url, api_key, "operating_ports", "sort_order.asc"),
+        lambda r: {
+            "id": r["id"],
+            "name": r["name"],
+            "locode": r["locode"],
+            "statusType": r["status_type"],
+            "statusLabel": r["status_label"],
+            "format": r["format_work"],
+            "berthsActive": r["berths_active"],
+            "draftMax": r["draft_max"],
+            "note": r["note"],
+        },
         lambda p: str(p.get("id") or p.get("locode") or p.get("name") or ""),
     )
 
-    ch_rows = _dedupe_by(
-        [
-            {
-                "id": r["id"],
-                "name": r["name"],
-                "shortDesc": r["short_desc"],
-                "statusType": r["status_type"],
-                "statusLabel": r["status_label"],
-                "maxDraft": r["max_draft"],
-                "mode": r["mode"],
-                "details": r["details"],
-            }
-            for r in _fetch_table(supabase_url, api_key, "channels_status", "sort_order.asc")
-        ],
+    ch_rows = _map_deduped_rows(
+        _fetch_table(supabase_url, api_key, "channels_status", "sort_order.asc"),
+        lambda r: {
+            "id": r["id"],
+            "name": r["name"],
+            "shortDesc": r["short_desc"],
+            "statusType": r["status_type"],
+            "statusLabel": r["status_label"],
+            "maxDraft": r["max_draft"],
+            "mode": r["mode"],
+            "details": r["details"],
+        },
         lambda c: str(c.get("id") or c.get("name") or ""),
     )
 
-    ports_reg = _dedupe_by(
-        [
-            {
-                "name": r["name"],
-                "locode": r["locode"],
-                "basin": r["basin"],
-                "status": r["status"],
-                "statusLabel": r["status_label"],
-                "facilities": int(r["facilities_count"]),
-                "note": r["note"],
-            }
-            for r in _fetch_table(supabase_url, api_key, "seaports", "sort_order.asc")
-        ],
+    ports_reg = _map_deduped_rows(
+        _fetch_table(supabase_url, api_key, "seaports", "sort_order.asc"),
+        lambda r: {
+            "name": r["name"],
+            "locode": r["locode"],
+            "basin": r["basin"],
+            "status": r["status"],
+            "statusLabel": r["status_label"],
+            "facilities": int(r["facilities_count"]),
+            "note": r["note"],
+        },
         lambda p: str(p.get("locode") or p.get("name") or ""),
     )
 
-    fac_rows = _dedupe_by(
-        [
-            {
-                "id": r["id"],
-                "name": r["name"],
-                "port": r["port_name"],
-                "status": r["status"],
-                "statusLabel": r["status_label"],
-                "secLevel": r["security_level"],
-                "actCode": r["act_code"],
-                "actValid": bool(r["act_valid"]),
-                "planStatus": r["plan_status"],
-                "planLabel": r["plan_label"],
-            }
-            for r in _fetch_table(supabase_url, api_key, "port_facilities", "sort_order.asc")
-        ],
+    fac_rows = _map_deduped_rows(
+        _fetch_table(supabase_url, api_key, "port_facilities", "sort_order.asc"),
+        lambda r: {
+            "id": r["id"],
+            "name": r["name"],
+            "port": r["port_name"],
+            "status": r["status"],
+            "statusLabel": r["status_label"],
+            "secLevel": r["security_level"],
+            "actCode": r["act_code"],
+            "actValid": bool(r["act_valid"]),
+            "planStatus": r["plan_status"],
+            "planLabel": r["plan_label"],
+        },
         lambda f: str(f.get("id") or f"{f.get('port', '')}|{f.get('name', '')}"),
     )
 
-    units_rows = _dedupe_by(
-        [
-            {
-                "unit": r["unit_name"],
-                "base": r["base_name"],
-                "status": r["status"],
-                "readiness": r["readiness"],
-            }
-            for r in _fetch_table(supabase_url, api_key, "sar_units", "sort_order.asc")
-        ],
+    units_rows = _map_deduped_rows(
+        _fetch_table(supabase_url, api_key, "sar_units", "sort_order.asc"),
+        lambda r: {
+            "unit": r["unit_name"],
+            "base": r["base_name"],
+            "status": r["status"],
+            "readiness": r["readiness"],
+        },
         lambda u: f"{u.get('unit', '')}|{u.get('base', '')}",
     )
 
@@ -886,7 +885,10 @@ def sync_data(json_path: Path) -> tuple[dict[str, Any], str]:
     if errors:
         raise ValueError("Dashboard payload validation failed: " + "; ".join(errors))
 
-    json_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    serialized = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    temp_path = json_path.with_name(json_path.name + ".tmp")
+    temp_path.write_text(serialized, encoding="utf-8")
+    temp_path.replace(json_path)
     return payload, source_mode
 
 
